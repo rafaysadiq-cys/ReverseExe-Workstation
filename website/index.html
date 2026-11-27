@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReverseExe — Offline Binary Inspection &amp; Safe Execution Workstation</title>
+  <style>
+    :root {
+      --bg: #37353E;
+      --surface: #44444E;
+      --surface-hover: #4E4E59;
+      --accent: #715A5A;
+      --accent-hover: #856A6A;
+      --text: #D3DAD9;
+      --text-bright: #FFFFFF;
+      --muted: #A5AEAD;
+      --border: #595763;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      border-bottom: 1px solid var(--surface);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      background: rgba(55, 53, 62, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .brand img { width: 38px; height: 38px; object-fit: contain; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text-bright); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 44px;
+      line-height: 1.15;
+      color: var(--text-bright);
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 560px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--text-bright);
+      border: 1px solid #8A6F6F;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); color: var(--text-bright); }
+    .meta-note { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .hero-card h3 { color: var(--text-bright); font-size: 15px; margin-bottom: 14px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--text-bright); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Interactive Feature Switcher */
+    section { padding: 48px 0; }
+    .sec-title { font-size: 26px; color: var(--text-bright); margin-bottom: 8px; }
+    .sec-sub { font-size: 15px; color: var(--muted); margin-bottom: 24px; }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--text-bright);
+      border-color: #8A6F6F;
+    }
+    .tab-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px;
+    }
+    .tab-panel.active { display: block; }
+    .tab-panel h3 { color: var(--text-bright); font-size: 19px; margin-bottom: 10px; }
+    .tab-panel p { color: var(--text); margin-bottom: 14px; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+    .pill-list li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .step-num {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--text-bright);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .step-card h3 { color: var(--text-bright); font-size: 16px; margin-bottom: 8px; }
+    .step-card p { font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--surface);
+      padding: 28px 0;
+      margin-top: 32px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; }
+      h1 { font-size: 34px; }
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <img src="assets/logo.png" alt="ReverseExe Logo" />
+        <span>ReverseExe</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="https://github.com/rafaysadiq-cys/ReverseExe" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="badge">v1.0.0 &bull; Windows x64 &bull; 100% Offline</span>
+        <h1>Inspect Any Binary Safely on Your Own PC</h1>
+        <p>
+          ReverseExe brings static file analysis, disassembly, flow graphs, C pseudocode, hex patching,
+          and isolated sandbox execution into one clean desktop workstation—without uploading files to the cloud.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/rafaysadiq-cys/ReverseExe/releases/latest/download/ReverseExe.exe">
+            Download ReverseExe.exe
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/rafaysadiq-cys/ReverseExe" target="_blank" rel="noopener">
+            View Source on GitHub
+          </a>
+        </div>
+        <div class="meta-note">Standalone Windows x64 executable (~127 MB) &bull; Supports PE (.exe, .dll) &amp; ELF (.elf, .so)</div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Workstation At A Glance</h3>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-val">16 Tabs</div>
+            <div class="stat-lbl">Unified analysis workflow + built-in Guide</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">0 Uploads</div>
+            <div class="stat-lbl">100% local offline execution</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">3 Tiers</div>
+            <div class="stat-lbl">Docker, Virtual CPU &amp; Win32 Job sandbox</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">HTML / MD</div>
+            <div class="stat-lbl">Standalone forensic audit reports</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="sec-title">Explore What ReverseExe Can Do</h2>
+      <p class="sec-sub">Select a capability below to see how each part of the workstation helps you.</p>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" onclick="showTab(0, this)">Static Triage</button>
+        <button class="tab-btn" onclick="showTab(1, this)">Graphs &amp; Pseudocode</button>
+        <button class="tab-btn" onclick="showTab(2, this)">Hex &amp; Safe Patching</button>
+        <button class="tab-btn" onclick="showTab(3, this)">3-Tier Sandbox</button>
+        <button class="tab-btn" onclick="showTab(4, this)">Security &amp; Reports</button>
+      </div>
+
+      <div class="tab-panel active">
+        <h3>Static Triage, Sections, Imports &amp; Strings</h3>
+        <p>Verify file identity before execution. ReverseExe computes cryptographic hashes, checks OS protections, flags RWX memory hazards, extracts ASCII/UTF-16 strings, and decodes both PE APIs and stripped ELF syscalls.</p>
+        <ul class="pill-list">
+          <li>MD5 / SHA-1 / SHA-256 / Imphash</li>
+          <li>Shannon Entropy</li>
+          <li>W^X Section Alerts</li>
+          <li>Stripped ELF 0x0F 0x05 Syscalls</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel">
+        <h3>Disassembly, Control Flow &amp; C Pseudocode</h3>
+        <p>Understand program logic visually. Explore x86/x64 Capstone assembly, orthogonal Control Flow Graphs, switchable Tree and Radial Call Graphs, and clean C-style pseudocode with line numbers.</p>
+        <ul class="pill-list">
+          <li>Capstone x86/x64</li>
+          <li>Orthogonal CFG Routing</li>
+          <li>Tree &amp; Radial Call Graph</li>
+          <li>Clean Logic C Pseudocode</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel">
+        <h3>Memory-Mapped Hex Viewer &amp; Non-Destructive Patcher</h3>
+        <p>Inspect raw bytes at any offset with live integer decoding. Stage NOP fills, conditional jump inversions, or custom hex edits and export a separate patched binary—your original file is never overwritten.</p>
+        <ul class="pill-list">
+          <li>Read-Only mmap Canvas</li>
+          <li>Live UInt8–UInt64 Inspector</li>
+          <li>NOP Fill &amp; Jump Inversion</li>
+          <li>Separate Patched Export</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel">
+        <h3>Three-Tier Isolated Dynamic Sandbox</h3>
+        <p>Test unknown executables without risking your Windows system. Run Linux ELF binaries in air-gapped Docker containers, step through machine code in a Virtual CPU, or isolate Windows PE runs inside Win32 Job Objects.</p>
+        <ul class="pill-list">
+          <li>Docker (--network=none)</li>
+          <li>Virtual CPU Register Trace</li>
+          <li>Win32 Job (256 MB Cap)</li>
+          <li>MITRE ATT&amp;CK Telemetry</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel">
+        <h3>Behavior Twin, CWE Audit &amp; Executive Reports</h3>
+        <p>Correlate structural artifacts into MITRE ATT&amp;CK findings, audit routines against CWE/CVSS v3.1 baselines offline, and export clean standalone HTML, Markdown, and JSON reports.</p>
+        <ul class="pill-list">
+          <li>Digital Behavior Twin</li>
+          <li>Offline CWE / CVSS v3.1</li>
+          <li>Standalone HTML Export</li>
+          <li>Markdown &amp; JSON Export</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <h2 class="sec-title">How It Works in 3 Simple Steps</h2>
+      <p class="sec-sub">Built for clarity from your first binary drop to your final report.</p>
+      <div class="steps">
+        <div class="step-card">
+          <span class="step-num">Step 1</span>
+          <h3>Drop Your Executable</h3>
+          <p>Launch ReverseExe and drop any Windows PE or Linux ELF file. The Format Gate verifies headers read-only before opening.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">Step 2</span>
+          <h3>Inspect, Graph &amp; Test</h3>
+          <p>Explore functions, flow graphs, strings, or run safely inside the isolated Dynamic Sandbox with register tracing.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">Step 3</span>
+          <h3>Export Your Report</h3>
+          <p>Save a complete standalone HTML, Markdown, or JSON audit report with hashes, risk scores, and findings.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      ReverseExe &bull; Offline-First Binary Analysis Workstation &bull; <a href="https://github.com/rafaysadiq-cys/ReverseExe">github.com/rafaysadiq-cys/ReverseExe</a>
+    </div>
+  </footer>
+
+  <script>
+    function showTab(idx, btn) {
+      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel")[idx].classList.add("active");
+    }
+  </script>
+</body>
+</html>

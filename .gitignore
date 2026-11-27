@@ -1,0 +1,75 @@
+# ReverseX .gitignore
+# Exclude sensitive data, caches, dumps, and builds
+
+# Python
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.venv
+venv/
+ENV/
+
+# Data directories (sensitive investigations, original malware samples, memory dumps)
+data/
+data/projects/
+data/evidence/
+data/cache/
+data/reports/
+data/logs/
+*.dmp
+*.raw
+*.pcap
+*.pcapng
+*.iso
+*.vmdk
+*.vhdx
+
+# SQLite runtime locks and temporary journals
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Secrets & Local Configurations
+.env
+*.key
+*.pem
+credentials.json
+token.json
+api_keys.json
+
+.pytest_cache/
+
+# Built release executables (hosted on GitHub Releases)
+release/

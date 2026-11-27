@@ -1,0 +1,29 @@
+[package]
+name = "reversex-core"
+version = "0.4.0"
+edition = "2021"
+authors = ["Rafay Sadiq <rafaysadiq.cys@gmail.com>"]
+description = "High-performance Universal Binary Reverse Engineering & Disassembly Engine"
+license = "MIT"
+
+[dependencies]
+# Binary Parsing (PE, ELF, Mach-O)
+goblin = { version = "0.8", default-features = false, features = ["pe32", "pe64", "elf32", "elf64", "mach32", "mach64", "endian_fd"] }
+
+# Multi-Architecture Disassembly
+capstone = "0.12"
+
+# Serialization & JSON Interop
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Cryptographic Hashing
+sha2 = "0.10"
+md-5 = "0.10"
+
+# HTTP Client for AI and Dynamic Sandbox APIs
+reqwest = { version = "0.12", default-features = false, features = ["json", "blocking", "rustls-tls"] }
+
+[lib]
+name = "reversex_core"
+crate-type = ["lib", "cdylib"]
